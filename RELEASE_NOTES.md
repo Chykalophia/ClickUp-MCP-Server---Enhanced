@@ -13,9 +13,10 @@ custom fields, so a client could not read it directly.
 - **Default output changed.** Custom fields with no value (`null`, `''`, `[]`)
   are dropped; `0` and `false` are kept. Each field keeps `id`, `name`, `type`
   and `value`. `drop_down` and `labels` keep only the selected options in
-  `type_config.options`, so their values stay readable; `currency` keeps
-  `currency_type`, `emoji` (rating) keeps `code_point` and `count`, and
-  `manual_progress` keeps `start` and `end`; other types lose `type_config`.
+  `type_config.options`, so their values stay readable. In `type_config`,
+  `currency` keeps `currency_type`, `emoji` (rating) keeps `code_point` and
+  `count`, and `manual_progress` keeps `start` and `end`; other types lose
+  `type_config`.
   The same page is now 429 KB. Everything else on the task is unchanged.
 - **`include_custom_field_config: true`** returns the custom fields exactly as
   before. It has no effect with `detail: "summary"`, which has no custom fields.

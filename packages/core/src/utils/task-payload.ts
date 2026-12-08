@@ -14,11 +14,11 @@ type Json = Record<string, unknown>;
 const OPTION_KEYS = ['id', 'name', 'label', 'color', 'orderindex'] as const;
 
 /** The `type_config` keys a value of each type needs to be read; other types keep none. */
-const CONFIG_KEYS: Readonly<Record<string, readonly string[]>> = {
-  currency: ['currency_type'],
-  emoji: ['code_point', 'count'],
-  manual_progress: ['start', 'end'],
-};
+const CONFIG_KEYS: ReadonlyMap<unknown, readonly string[]> = new Map([
+  ['currency', ['currency_type']],
+  ['emoji', ['code_point', 'count']],
+  ['manual_progress', ['start', 'end']],
+]);
 
 function isRecord(value: unknown): value is Json {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -75,15 +75,12 @@ export function slimCustomField(field: unknown): Json | undefined {
   const slim: Json = pick(field, ['id', 'name', 'type']);
   slim.value = field.value;
 
+  const configKeys = CONFIG_KEYS.get(field.type);
   if (field.type === 'drop_down' || field.type === 'labels') {
     const options = selectedOptions(field);
     if (options.length > 0) slim.type_config = { options };
-  } else if (
-    typeof field.type === 'string' &&
-    CONFIG_KEYS[field.type] &&
-    isRecord(field.type_config)
-  ) {
-    const config = pick(field.type_config, CONFIG_KEYS[field.type]);
+  } else if (configKeys && isRecord(field.type_config)) {
+    const config = pick(field.type_config, configKeys);
     if (Object.keys(config).length > 0) slim.type_config = config;
   }
   return slim;

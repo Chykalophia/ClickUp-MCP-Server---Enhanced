@@ -260,6 +260,17 @@ describe('slimCustomField', () => {
     expect(slimCustomField(progress)?.type_config).toEqual({ start: 0, end: 200 });
   });
 
+  it.each(['constructor', '__proto__', 'toString'])('handles a field type named %s', type => {
+    expect(
+      slimCustomField({ id: 'z', name: 'Odd', type, type_config: { a: 1 }, value: 1 })
+    ).toEqual({
+      id: 'z',
+      name: 'Odd',
+      type,
+      value: 1,
+    });
+  });
+
   it('does not match an option that has no orderindex by its absence', () => {
     const field = {
       id: 'd',

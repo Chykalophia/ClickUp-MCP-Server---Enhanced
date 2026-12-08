@@ -1,5 +1,34 @@
 # Release Notes - ClickUp MCP Server Suite
 
+## core 7.2.0 (December 2026)
+
+intelligence 6.0.0 and shared 2.0.0 are unchanged.
+
+### Changed: smaller task-list responses
+`clickup_get_tasks`, `clickup_get_filtered_team_tasks` and `clickup_get_view_tasks`
+returned ClickUp's task objects as sent, and ClickUp repeats every custom field's
+full definition on every task. One page of 100 tasks measured 1.84 MB, 84% of it
+custom fields, so a client could not read it directly.
+
+- **Default output changed.** Custom fields with no value (`null`, `''`, `[]`)
+  are dropped; `0` and `false` are kept. Each field keeps `id`, `name`, `type`
+  and `value`. `drop_down` and `labels` keep only the selected options in
+  `type_config.options`, so their values stay readable. In `type_config`,
+  `currency` keeps `currency_type`, `emoji` (rating) keeps `code_point` and
+  `count`, and `manual_progress` keeps `start` and `end`; other types lose
+  `type_config`.
+  The same page is now 429 KB. Everything else on the task is unchanged.
+- **`include_custom_field_config: true`** returns the custom fields exactly as
+  before. It has no effect with `detail: "summary"`, which has no custom fields.
+  Use it, or `clickup_get_custom_fields`, when you need every option of a
+  dropdown, for example to pick a new value.
+- **`detail: "summary"`** returns `id`, `custom_id`, `name`, `parent`, `url`,
+  dates, `status`, `priority`, `assignees`, `tags`, `list`, `folder` and `space`,
+  with no description or custom fields: 59 KB for the same page. Use
+  `clickup_get_task_details` for a task's full record.
+- `last_page` is returned in every shape. `clickup_get_task_details`,
+  `clickup_create_task` and `clickup_update_task` are unchanged.
+
 ## core 7.1.1 (November 2026)
 
 intelligence 6.0.0 and shared 2.0.0 are unchanged. No tool or API changes.

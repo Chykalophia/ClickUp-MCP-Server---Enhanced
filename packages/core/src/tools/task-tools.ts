@@ -6,6 +6,8 @@ import { createTasksClient, CreateTaskParams, UpdateTaskParams } from '../clicku
 import { createListsClient } from '../clickup-client/lists.js';
 import { mcpError } from '../utils/error-handling.js';
 import { idSchema } from '../schemas/common.js';
+import { TaskListShapeParams } from '../schemas/task-schemas.js';
+import { shapeTaskList } from '../utils/task-payload.js';
 
 const clickUpClient = createClickUpClient();
 const tasksClient = createTasksClient(clickUpClient);
@@ -32,12 +34,17 @@ export function setupTaskTools(server: McpServer): void {
         .optional()
         .describe('The field to order by'),
       reverse: z.boolean().optional().describe('Whether to reverse the order'),
+      ...TaskListShapeParams,
     },
-    async ({ list_id, ...params }) => {
+    async ({ list_id, detail, include_custom_field_config, ...params }) => {
       try {
         const result = await tasksClient.getTasksFromList(list_id, params);
+        const shaped = shapeTaskList(result, {
+          detail,
+          includeCustomFieldConfig: include_custom_field_config,
+        });
         return {
-          content: [{ type: 'text', text: JSON.stringify(result) }],
+          content: [{ type: 'text', text: JSON.stringify(shaped) }],
         };
       } catch (error: unknown) {
         return mcpError('getting tasks', error);
@@ -450,12 +457,17 @@ export function setupTaskTools(server: McpServer): void {
         .optional()
         .describe('Filter by updated date less than (Unix timestamp in ms)'),
       parent: idSchema().optional().describe('Filter by parent task ID'),
+      ...TaskListShapeParams,
     },
-    async ({ team_id, ...params }) => {
+    async ({ team_id, detail, include_custom_field_config, ...params }) => {
       try {
         const result = await tasksClient.getFilteredTeamTasks(team_id, params);
+        const shaped = shapeTaskList(result, {
+          detail,
+          includeCustomFieldConfig: include_custom_field_config,
+        });
         return {
-          content: [{ type: 'text', text: JSON.stringify(result) }],
+          content: [{ type: 'text', text: JSON.stringify(shaped) }],
         };
       } catch (error: unknown) {
         return mcpError('getting filtered team tasks', error);

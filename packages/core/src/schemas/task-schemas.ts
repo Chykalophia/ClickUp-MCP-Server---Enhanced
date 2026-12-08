@@ -150,3 +150,19 @@ export type BulkUpdateTaskItem = z.infer<typeof BulkUpdateTaskItemSchema>;
 export type BulkCreateTasks = z.infer<typeof BulkCreateTasksSchema>;
 export type BulkUpdateTasks = z.infer<typeof BulkUpdateTasksSchema>;
 export type BulkTaskResult = z.infer<typeof BulkTaskResultSchema>;
+
+/** Shape parameters shared by the task-list tools; see `utils/task-payload.ts`. */
+export const TaskListShapeParams = {
+  detail: z
+    .enum(['summary', 'full'])
+    .optional()
+    .describe(
+      'summary: ids, name, url, status, priority, dates, assignees, tags, list/folder/space. Default full.'
+    ),
+  include_custom_field_config: z
+    .boolean()
+    .optional()
+    .describe(
+      'Full shape only: custom fields as ClickUp sends them. Default drops empty fields and unneeded config.'
+    ),
+};

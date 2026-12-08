@@ -24,6 +24,8 @@ import {
 } from '../schemas/views-schemas.js';
 import { mcpError } from '../utils/error-handling.js';
 import { idSchema } from '../schemas/common.js';
+import { TaskListShapeParams } from '../schemas/task-schemas.js';
+import { shapeTaskList } from '../utils/task-payload.js';
 
 const viewsClient = new ViewsEnhancedClient(getApiToken());
 
@@ -319,16 +321,21 @@ export function setupViewsTools(server: McpServer): void {
         .min(0)
         .optional()
         .describe('Page number for pagination, starting at 0 (default 0)'),
+      ...TaskListShapeParams,
     },
     async args => {
       try {
         const result = await viewsClient.getViewTasks(args.view_id, args.page);
+        const shaped = shapeTaskList(result, {
+          detail: args.detail,
+          includeCustomFieldConfig: args.include_custom_field_config,
+        });
 
         return {
           content: [
             {
               type: 'text',
-              text: `Tasks in view ${args.view_id}:\n\n${JSON.stringify(result)}`,
+              text: `Tasks in view ${args.view_id}:\n\n${JSON.stringify(shaped)}`,
             },
           ],
         };

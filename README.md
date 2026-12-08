@@ -132,6 +132,7 @@ This Enhanced version is based on the original ClickUp MCP Server codebase by [D
 - **Finding things by name**: `clickup_get_workspace_hierarchy` — the whole space/folder/list tree as IDs and names in one call, with an optional `name_filter`. Start here when you know a name but need an ID; it replaces a manual walk that measured 4 round trips and 60 KB against a real workspace (now 2 calls and ~200 bytes).
 - **Spaces & Lists**: `clickup_get_spaces`, `clickup_get_lists`, `clickup_create_list`, `clickup_update_list`, `clickup_delete_list` (with safeguards)
 - **Tasks**: `clickup_get_tasks`, `clickup_create_task`, `clickup_update_task`, `clickup_get_task_details` (with markdown support)
+- **Lean task lists**: `clickup_get_tasks`, `clickup_get_filtered_team_tasks` and `clickup_get_view_tasks` drop empty custom fields and unselected dropdown options, which cut a real 100-task page from 1.84 MB to 429 KB. Pass `detail: "summary"` for id, name, status, priority, dates, assignees, tags and location only (59 KB), or `include_custom_field_config: true` for the fields exactly as ClickUp sends them.
 - **Bulk Task Operations**: `clickup_bulk_create_tasks`, `clickup_bulk_update_tasks` (up to 50 tasks per request)
 - **Delete Operations**: `clickup_delete_task`, `clickup_bulk_delete_tasks`, `clickup_delete_subtask` (with confirmation safeguards)
 - **Task Merging**: `clickup_merge_tasks` (merge multiple tasks with content preservation)

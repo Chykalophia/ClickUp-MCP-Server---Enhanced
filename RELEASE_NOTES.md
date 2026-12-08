@@ -1,6 +1,6 @@
 # Release Notes - ClickUp MCP Server Suite
 
-## core (unreleased)
+## core 7.2.0 (December 2026)
 
 intelligence 6.0.0 and shared 2.0.0 are unchanged.
 
@@ -14,10 +14,13 @@ custom fields, so a client could not read it directly.
   are dropped; `0` and `false` are kept. Each field keeps `id`, `name`, `type`
   and `value`. `drop_down` and `labels` keep only the selected options in
   `type_config.options`, so their values stay readable; `currency` keeps
-  `type_config.currency_type`; other types lose `type_config`. The same page is
-  now 429 KB. Everything else on the task is unchanged.
+  `currency_type`, `emoji` (rating) keeps `code_point` and `count`, and
+  `manual_progress` keeps `start` and `end`; other types lose `type_config`.
+  The same page is now 429 KB. Everything else on the task is unchanged.
 - **`include_custom_field_config: true`** returns the custom fields exactly as
-  before.
+  before. It has no effect with `detail: "summary"`, which has no custom fields.
+  Use it, or `clickup_get_custom_fields`, when you need every option of a
+  dropdown, for example to pick a new value.
 - **`detail: "summary"`** returns `id`, `custom_id`, `name`, `parent`, `url`,
   dates, `status`, `priority`, `assignees`, `tags`, `list`, `folder` and `space`,
   with no description or custom fields: 59 KB for the same page. Use

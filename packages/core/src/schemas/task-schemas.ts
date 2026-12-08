@@ -157,12 +157,12 @@ export const TaskListShapeParams = {
     .enum(['summary', 'full'])
     .optional()
     .describe(
-      'summary: id, name, status, priority, dates, assignees, tags, list only. Default full.'
+      'summary: ids, name, url, status, priority, dates, assignees, tags, list/folder/space. Default full.'
     ),
   include_custom_field_config: z
     .boolean()
     .optional()
     .describe(
-      'Return custom fields as ClickUp sends them. Default: empty fields and unselected options are dropped.'
+      'Full shape only: custom fields as ClickUp sends them. Default drops empty fields and unneeded config.'
     ),
 };

@@ -3,15 +3,22 @@ export type TaskDetail = 'summary' | 'full';
 
 /** Options for {@link shapeTaskList}. */
 export interface TaskListShapeOptions {
-  /** `summary` returns identity, status, dates, people and location only. Default `full`. */
+  /** `summary` returns identity, status, priority, dates, assignees, tags and location only. Default `full`. */
   detail?: TaskDetail;
-  /** In the `full` shape, return custom fields exactly as ClickUp sent them. */
+  /** In the `full` shape, return custom fields exactly as ClickUp sent them. No effect on `summary`. */
   includeCustomFieldConfig?: boolean;
 }
 
 type Json = Record<string, unknown>;
 
 const OPTION_KEYS = ['id', 'name', 'label', 'color', 'orderindex'] as const;
+
+/** The `type_config` keys a value of each type needs to be read; other types keep none. */
+const CONFIG_KEYS: Readonly<Record<string, readonly string[]>> = {
+  currency: ['currency_type'],
+  emoji: ['code_point', 'count'],
+  manual_progress: ['start', 'end'],
+};
 
 function isRecord(value: unknown): value is Json {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -38,7 +45,8 @@ function pick(source: Json, keys: readonly string[]): Json {
 /** Dropdown values arrive as the option's `orderindex` (a number) or its `id`. */
 function optionMatches(option: Json, key: unknown): boolean {
   if (key === undefined || key === null) return false;
-  return option.id === key || String(option.orderindex) === String(key);
+  if (option.id === key) return true;
+  return option.orderindex !== undefined && String(option.orderindex) === String(key);
 }
 
 function selectedOptions(field: Json): Json[] {
@@ -54,9 +62,10 @@ function selectedOptions(field: Json): Json[] {
  * Reduces one task custom field to what its value needs to be read.
  *
  * Keeps `id`, `name`, `type` and `value`. `drop_down` and `labels` keep only the
- * selected options in `type_config.options`; `currency` keeps
- * `type_config.currency_type`; every other type loses `type_config`. A value that
- * matches no option is kept as is, without options.
+ * selected options in `type_config.options`; `currency` keeps `currency_type`,
+ * `emoji` (rating) keeps `code_point` and `count`, `manual_progress` keeps `start`
+ * and `end`; every other type loses `type_config`. A value that matches no option
+ * is kept as is, without options.
  *
  * @param field - A custom field entry from a ClickUp task.
  * @returns The reduced field, or `undefined` when it has no value. `0` and `false` count as values.
@@ -69,9 +78,13 @@ export function slimCustomField(field: unknown): Json | undefined {
   if (field.type === 'drop_down' || field.type === 'labels') {
     const options = selectedOptions(field);
     if (options.length > 0) slim.type_config = { options };
-  } else if (field.type === 'currency' && isRecord(field.type_config)) {
-    const currencyType = field.type_config.currency_type;
-    if (currencyType !== undefined) slim.type_config = { currency_type: currencyType };
+  } else if (
+    typeof field.type === 'string' &&
+    CONFIG_KEYS[field.type] &&
+    isRecord(field.type_config)
+  ) {
+    const config = pick(field.type_config, CONFIG_KEYS[field.type]);
+    if (Object.keys(config).length > 0) slim.type_config = config;
   }
   return slim;
 }
@@ -135,7 +148,8 @@ export function summarizeTask(task: unknown): Json {
 
 /**
  * Shapes a task-list response for a tool result. Every key other than `tasks`,
- * such as `last_page`, is kept.
+ * such as `last_page`, is kept, and an entry of `tasks` that is not an object is
+ * passed through unchanged.
  *
  * @param result - A response carrying a `tasks` array.
  * @param options - Detail level and custom field handling.
@@ -145,7 +159,8 @@ export function shapeTaskList<T>(result: T, options: TaskListShapeOptions = {}):
   if (!isRecord(result) || !Array.isArray(result.tasks)) return result;
   const { detail = 'full', includeCustomFieldConfig = false } = options;
   let tasks: unknown[] = result.tasks;
-  if (detail === 'summary') tasks = tasks.map(summarizeTask);
+  if (detail === 'summary')
+    tasks = tasks.map(task => (isRecord(task) ? summarizeTask(task) : task));
   else if (!includeCustomFieldConfig) tasks = tasks.map(slimTaskCustomFields);
   return { ...result, tasks } as T;
 }

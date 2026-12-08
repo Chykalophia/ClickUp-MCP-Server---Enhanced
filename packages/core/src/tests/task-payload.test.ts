@@ -241,6 +241,41 @@ describe('slimCustomField', () => {
     });
   });
 
+  it('keeps the scale of rating and manual progress fields', () => {
+    const rating = {
+      id: 'r',
+      name: 'Score',
+      type: 'emoji',
+      type_config: { code_point: '2b50', count: 5, extra: 'x' },
+      value: 3,
+    };
+    const progress = {
+      id: 'p',
+      name: 'Done',
+      type: 'manual_progress',
+      type_config: { method: 'manual', start: 0, end: 200 },
+      value: { current: 50 },
+    };
+    expect(slimCustomField(rating)?.type_config).toEqual({ code_point: '2b50', count: 5 });
+    expect(slimCustomField(progress)?.type_config).toEqual({ start: 0, end: 200 });
+  });
+
+  it('does not match an option that has no orderindex by its absence', () => {
+    const field = {
+      id: 'd',
+      name: 'Odd',
+      type: 'drop_down',
+      type_config: { options: [{ id: 'x', name: 'No index' }] },
+      value: 'undefined',
+    };
+    expect(slimCustomField(field)).toEqual({
+      id: 'd',
+      name: 'Odd',
+      type: 'drop_down',
+      value: 'undefined',
+    });
+  });
+
   it('tolerates a dropdown with no type_config', () => {
     const { type_config: _omit, ...bare } = dropdown(1);
     expect(slimCustomField(bare)).toEqual({
@@ -282,6 +317,11 @@ describe('task shaping', () => {
       folder: { id: 'f1', name: 'Example Folder', hidden: false },
       space: { id: 'sp1' },
     });
+  });
+
+  it('passes entries that are not objects through unchanged', () => {
+    expect(shapeTaskList({ tasks: [null, 'x'] }, { detail: 'summary' }).tasks).toEqual([null, 'x']);
+    expect(shapeTaskList({ tasks: [null, 'x'] }).tasks).toEqual([null, 'x']);
   });
 
   it('returns a response without a tasks array unchanged', () => {
